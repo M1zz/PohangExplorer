@@ -455,6 +455,8 @@ struct TourCourseView: View {
             return RecommendedCourses.busCourses
         case .car:
             return RecommendedCourses.carCourses
+        case .other:
+            return RecommendedCourses.trainCourses + RecommendedCourses.busCourses + RecommendedCourses.carCourses
         }
     }
 

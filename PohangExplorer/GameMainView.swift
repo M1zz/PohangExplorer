@@ -283,6 +283,7 @@ struct ScenarioCard: View {
         case .train: return .blue
         case .bus: return .green
         case .car: return .orange
+        case .other: return .purple
         }
     }
 
@@ -537,6 +538,7 @@ struct ScenarioDetailView: View {
         case .train: return .blue
         case .bus: return .green
         case .car: return .orange
+        case .other: return .purple
         }
     }
 

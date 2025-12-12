@@ -14,6 +14,14 @@ final class PlayerProfile {
     var totalPoints: Int
     var completedScenarios: Int
     var totalDistance: Double
+    var preferredTheme: String?  // 선호 테마 (선택사항)
+    var preferredTransportation: String?  // 선호 교통수단 (선택사항)
+
+    // MARK: - 리소스 관리
+    var currentEnergy: Int  // 현재 체력
+    var maxEnergy: Int      // 최대 체력
+    var remainingTime: Int  // 남은 시간 (분)
+    var initialTime: Int    // 초기 제한 시간 (분)
 
     init(nickname: String) {
         self.id = UUID()
@@ -26,6 +34,12 @@ final class PlayerProfile {
         self.totalPoints = 0
         self.completedScenarios = 0
         self.totalDistance = 0.0
+
+        // 초기 리소스 설정
+        self.maxEnergy = 100
+        self.currentEnergy = 100
+        self.initialTime = 480  // 8시간
+        self.remainingTime = 480
     }
 
     var expToNextLevel: Int {
@@ -63,6 +77,45 @@ final class PlayerProfile {
     func updateRank() {
         self.title = detectiveRank
     }
+
+    // MARK: - 리소스 관리 메서드
+    func consumeEnergy(_ amount: Int) {
+        currentEnergy = max(0, currentEnergy - amount)
+    }
+
+    func recoverEnergy(_ amount: Int) {
+        currentEnergy = min(maxEnergy, currentEnergy + amount)
+    }
+
+    func consumeTime(_ minutes: Int) {
+        remainingTime = max(0, remainingTime - minutes)
+    }
+
+    func addTime(_ minutes: Int) {
+        remainingTime = min(initialTime, remainingTime + minutes)
+    }
+
+    var energyPercentage: Double {
+        guard maxEnergy > 0 else { return 0 }
+        return Double(currentEnergy) / Double(maxEnergy)
+    }
+
+    var timePercentage: Double {
+        guard initialTime > 0 else { return 0 }
+        return Double(remainingTime) / Double(initialTime)
+    }
+
+    var isLowEnergy: Bool {
+        currentEnergy < 30
+    }
+
+    var isLowTime: Bool {
+        remainingTime < 60
+    }
+
+    var isGameOver: Bool {
+        currentEnergy <= 0 || remainingTime <= 0
+    }
 }
 
 // MARK: - 게임 인트로 뷰
@@ -73,7 +126,9 @@ struct GameIntroView: View {
     @State private var showingStory = true
     @State private var storyPhase = 0
     @State private var showingNameInput = false
+    @State private var showingTransportationSelection = false
     @State private var playerName = ""
+    @State private var selectedTransportation: TourCourse.TransportationType?
     @State private var isComplete = false
 
     let storyTexts = [
@@ -110,6 +165,13 @@ struct GameIntroView: View {
                 }
             } else if showingNameInput {
                 PlayerCreationView(playerName: $playerName) {
+                    withAnimation {
+                        showingNameInput = false
+                        showingTransportationSelection = true
+                    }
+                }
+            } else if showingTransportationSelection {
+                TransportationSelectionView(selectedTransportation: $selectedTransportation) {
                     createPlayer()
                 }
             }
@@ -117,12 +179,82 @@ struct GameIntroView: View {
     }
 
     private func createPlayer() {
-        let profile = PlayerProfile(nickname: playerName.isEmpty ? "Detective" : playerName)
-        modelContext.insert(profile)
-        try? modelContext.save()
+        print("🔍 [DEBUG] createPlayer() 시작")
 
+        // 기존 데이터 정리 (버그 수정)
+        clearOldData()
+
+        let profile = PlayerProfile(nickname: playerName.isEmpty ? "Detective" : playerName)
+        print("🔍 [DEBUG] PlayerProfile 생성 완료: \(profile.nickname)")
+
+        // 교통수단이 선택되지 않았으면 기차를 기본값으로
+        let transportation = selectedTransportation ?? .train
+        print("🔍 [DEBUG] 선택된 교통수단: \(selectedTransportation?.rawValue ?? "없음") -> 사용할 교통수단: \(transportation.rawValue)")
+
+        profile.preferredTransportation = transportation.rawValue
+        modelContext.insert(profile)
+        print("🔍 [DEBUG] PlayerProfile modelContext에 insert 완료")
+
+        // 교통수단에 따라 첫 코스 선택
+        let firstCourse = getFirstCourse(for: transportation)
+        print("🔍 [DEBUG] 첫 코스 선택 완료: \(firstCourse.name), ID: \(firstCourse.id.uuidString)")
+
+        // ActiveQuest 생성
+        let activeQuest = ActiveQuest(playerId: profile.id, courseId: firstCourse.id.uuidString)
+        print("🔍 [DEBUG] ActiveQuest 생성 완료: playerId=\(profile.id), courseId=\(firstCourse.id.uuidString)")
+
+        modelContext.insert(activeQuest)
+        print("🔍 [DEBUG] ActiveQuest modelContext에 insert 완료")
+
+        do {
+            try modelContext.save()
+            print("✅ [DEBUG] modelContext.save() 성공")
+        } catch {
+            print("❌ [DEBUG] modelContext.save() 실패: \(error)")
+        }
+
+        print("🔍 [DEBUG] isComplete를 true로 설정")
         withAnimation {
             isComplete = true
+        }
+        print("🔍 [DEBUG] createPlayer() 완료")
+    }
+
+    private func clearOldData() {
+        print("🗑️ [DEBUG] 기존 데이터 정리 시작")
+
+        // 기존 프로필 삭제
+        let profileDescriptor = FetchDescriptor<PlayerProfile>()
+        if let profiles = try? modelContext.fetch(profileDescriptor) {
+            for profile in profiles {
+                modelContext.delete(profile)
+                print("🗑️ [DEBUG] 기존 프로필 삭제: \(profile.nickname)")
+            }
+        }
+
+        // 기존 퀘스트 삭제
+        let questDescriptor = FetchDescriptor<ActiveQuest>()
+        if let quests = try? modelContext.fetch(questDescriptor) {
+            for quest in quests {
+                modelContext.delete(quest)
+                print("🗑️ [DEBUG] 기존 퀘스트 삭제")
+            }
+        }
+
+        try? modelContext.save()
+        print("✅ [DEBUG] 기존 데이터 정리 완료")
+    }
+
+    private func getFirstCourse(for transportation: TourCourse.TransportationType) -> TourCourse {
+        switch transportation {
+        case .train:
+            return RecommendedCourses.trainCourses[0]
+        case .bus:
+            return RecommendedCourses.busCourses[0]
+        case .car:
+            return RecommendedCourses.carCourses[0]
+        case .other:
+            return RecommendedCourses.trainCourses[0]  // 기본값
         }
     }
 }
@@ -220,27 +352,31 @@ struct PlayerCreationView: View {
                     .font(.headline)
                     .foregroundStyle(.white)
 
-                HStack(spacing: 20) {
-                    ForEach(avatarOptions, id: \.self) { avatar in
-                        Button {
-                            selectedAvatar = avatar
-                        } label: {
-                            Image(systemName: avatar)
-                                .font(.system(size: 40))
-                                .foregroundStyle(.white)
-                                .frame(width: 70, height: 70)
-                                .background(
-                                    Circle()
-                                        .fill(selectedAvatar == avatar ? Color.white.opacity(0.3) : Color.white.opacity(0.1))
-                                )
-                                .overlay(
-                                    Circle()
-                                        .stroke(selectedAvatar == avatar ? Color.white : Color.clear, lineWidth: 3)
-                                )
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 16) {
+                        ForEach(avatarOptions, id: \.self) { avatar in
+                            Button {
+                                selectedAvatar = avatar
+                            } label: {
+                                Image(systemName: avatar)
+                                    .font(.system(size: 32))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 60, height: 60)
+                                    .background(
+                                        Circle()
+                                            .fill(selectedAvatar == avatar ? Color.white.opacity(0.3) : Color.white.opacity(0.1))
+                                    )
+                                    .overlay(
+                                        Circle()
+                                            .stroke(selectedAvatar == avatar ? Color.white : Color.clear, lineWidth: 3)
+                                    )
+                            }
                         }
                     }
+                    .padding(.horizontal, 20)
                 }
             }
+            .padding(.horizontal, 20)
 
             // 닉네임 입력
             VStack(alignment: .leading, spacing: 12) {
@@ -262,7 +398,7 @@ struct PlayerCreationView: View {
                             .stroke(.white.opacity(0.5), lineWidth: 1)
                     )
             }
-            .padding(.horizontal, 40)
+            .padding(.horizontal, 30)
 
             // 시작 버튼
             Button {
@@ -270,6 +406,108 @@ struct PlayerCreationView: View {
             } label: {
                 HStack {
                     Image(systemName: "shield.checkered")
+                    Text("다음 단계")
+                        .fontWeight(.bold)
+                }
+                .font(.headline)
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(.white)
+                .cornerRadius(16)
+            }
+            .padding(.horizontal, 30)
+            .disabled(playerName.isEmpty)
+            .opacity(playerName.isEmpty ? 0.5 : 1.0)
+
+            Spacer()
+        }
+        .onTapGesture {
+            // 키보드 숨기기
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
+    }
+}
+
+// MARK: - 교통수단 선택 뷰
+struct TransportationSelectionView: View {
+    @Binding var selectedTransportation: TourCourse.TransportationType?
+    let onCreate: () -> Void
+
+    var body: some View {
+        VStack(spacing: 32) {
+            Spacer()
+
+            // 타이틀
+            VStack(spacing: 12) {
+                Image(systemName: "map.fill")
+                    .font(.system(size: 60))
+                    .foregroundStyle(.yellow)
+
+                Text("포항 도착 방법")
+                    .font(.title)
+                    .fontWeight(.bold)
+                    .foregroundStyle(.white)
+
+                Text("어떻게 포항에 오셨나요?\n시작 위치를 추천해드릴게요")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .multilineTextAlignment(.center)
+            }
+
+            // 교통수단 선택 카드
+            VStack(spacing: 16) {
+                TransportationCard(
+                    transportation: .train,
+                    startLocation: "포항역",
+                    isSelected: selectedTransportation == .train
+                ) {
+                    withAnimation(.spring()) {
+                        selectedTransportation = .train
+                    }
+                }
+
+                TransportationCard(
+                    transportation: .bus,
+                    startLocation: "시외버스터미널",
+                    isSelected: selectedTransportation == .bus
+                ) {
+                    withAnimation(.spring()) {
+                        selectedTransportation = .bus
+                    }
+                }
+
+                TransportationCard(
+                    transportation: .car,
+                    startLocation: "포항IC",
+                    isSelected: selectedTransportation == .car
+                ) {
+                    withAnimation(.spring()) {
+                        selectedTransportation = .car
+                    }
+                }
+
+                TransportationCard(
+                    transportation: .other,
+                    startLocation: "기타 위치",
+                    isSelected: selectedTransportation == .other
+                ) {
+                    withAnimation(.spring()) {
+                        selectedTransportation = .other
+                    }
+                }
+            }
+            .padding(.horizontal, 30)
+
+            // 시작 버튼
+            Button {
+                print("🔘 [DEBUG] '수사 시작하기' 버튼 눌림!")
+                print("🔘 [DEBUG] 현재 선택된 교통수단: \(selectedTransportation?.rawValue ?? "없음")")
+                onCreate()
+                print("🔘 [DEBUG] onCreate() 호출 완료")
+            } label: {
+                HStack {
+                    Image(systemName: "play.fill")
                     Text("수사 시작하기")
                         .fontWeight(.bold)
                 }
@@ -281,11 +519,78 @@ struct PlayerCreationView: View {
                 .cornerRadius(16)
             }
             .padding(.horizontal, 40)
-            .disabled(playerName.isEmpty)
-            .opacity(playerName.isEmpty ? 0.5 : 1.0)
 
             Spacer()
         }
+    }
+}
+
+// MARK: - 교통수단 카드
+struct TransportationCard: View {
+    let transportation: TourCourse.TransportationType
+    let startLocation: String
+    let isSelected: Bool
+    let onTap: () -> Void
+
+    var transportationColor: Color {
+        switch transportation {
+        case .train: return .blue
+        case .bus: return .green
+        case .car: return .orange
+        case .other: return .purple
+        }
+    }
+
+    var transportationIcon: String {
+        switch transportation {
+        case .train: return "tram.fill"
+        case .bus: return "bus.fill"
+        case .car: return "car.fill"
+        case .other: return "figure.walk"
+        }
+    }
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 16) {
+                // 아이콘
+                Image(systemName: transportationIcon)
+                    .font(.system(size: 32))
+                    .foregroundStyle(isSelected ? .white : transportationColor)
+                    .frame(width: 50)
+
+                // 정보
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(transportation.rawValue)
+                        .font(.headline)
+                        .foregroundStyle(isSelected ? .white : .white.opacity(0.9))
+
+                    Text("출발: \(startLocation)")
+                        .font(.subheadline)
+                        .foregroundStyle(isSelected ? .white.opacity(0.8) : .white.opacity(0.6))
+                }
+
+                Spacer()
+
+                // 선택 표시
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 24))
+                        .foregroundStyle(.white)
+                }
+            }
+            .padding()
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(isSelected ? transportationColor : transportationColor.opacity(0.2))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(isSelected ? Color.white : transportationColor.opacity(0.5), lineWidth: isSelected ? 3 : 1)
+            )
+        }
+        .scaleEffect(isSelected ? 1.02 : 1.0)
+        .animation(.spring(), value: isSelected)
     }
 }
 
@@ -293,17 +598,43 @@ struct PlayerCreationView: View {
 struct GameRootView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [PlayerProfile]
+    @Query private var activeQuests: [ActiveQuest]
 
     var hasProfile: Bool {
         !profiles.isEmpty
     }
 
+    var hasActiveQuest: Bool {
+        guard let player = profiles.first else { return false }
+        return activeQuests.first { $0.playerId == player.id && $0.questState != "completed" } != nil
+    }
+
     var body: some View {
         Group {
-            if hasProfile {
-                EnhancedGameMainView()
-            } else {
+            if !hasProfile {
                 GameIntroView()
+                    .onAppear {
+                        print("📍 [DEBUG] GameRootView: 프로필 없음 -> GameIntroView 표시")
+                    }
+            } else if hasActiveQuest {
+                ActiveQuestView()
+                    .onAppear {
+                        print("📍 [DEBUG] GameRootView: 활성 퀘스트 있음 -> ActiveQuestView 표시")
+                    }
+            } else {
+                EnhancedGameMainView()
+                    .onAppear {
+                        print("📍 [DEBUG] GameRootView: 프로필만 있음 -> EnhancedGameMainView 표시")
+                    }
+            }
+        }
+        .onAppear {
+            print("📱 [DEBUG] GameRootView onAppear")
+            print("📱 [DEBUG] profiles.count: \(profiles.count)")
+            print("📱 [DEBUG] activeQuests.count: \(activeQuests.count)")
+            if let player = profiles.first {
+                print("📱 [DEBUG] 플레이어 ID: \(player.id)")
+                print("📱 [DEBUG] 플레이어 닉네임: \(player.nickname)")
             }
         }
     }
@@ -311,5 +642,5 @@ struct GameRootView: View {
 
 #Preview {
     GameRootView()
-        .modelContainer(for: [PlayerProfile.self, Place.self, Visit.self, District.self, Scenario.self, MissionCompletion.self, Achievement.self], inMemory: true)
+        .modelContainer(for: [PlayerProfile.self, Place.self, Visit.self, District.self, Scenario.self, MissionCompletion.self, Achievement.self, ActiveQuest.self, RestaurantVisit.self], inMemory: true)
 }

@@ -165,9 +165,69 @@ final class Visit {
 }
 
 // MARK: - 미션 타입
+// MARK: - 방탈출 테마
+enum EscapeRoomTheme: String, Codable, CaseIterable {
+    case detective = "추리 수사"
+    case horror = "공포 호러"
+    case thriller = "스릴러 추격"
+    case scifi = "SF 디스토피아"
+    case fantasy = "판타지 마법"
+    case heist = "도둑 강도"
+    case drama = "감성 스토리"
+    case ancient = "역사 유적"
+    case medical = "병원 미스터리"
+    case comedy = "코믹 패러디"
+
+    var icon: String {
+        switch self {
+        case .detective: return "magnifyingglass.circle.fill"
+        case .horror: return "moon.fill"
+        case .thriller: return "bolt.fill"
+        case .scifi: return "sparkles"
+        case .fantasy: return "wand.and.stars"
+        case .heist: return "lock.fill"
+        case .drama: return "heart.fill"
+        case .ancient: return "building.columns.fill"
+        case .medical: return "cross.case.fill"
+        case .comedy: return "face.smiling.fill"
+        }
+    }
+
+    var color: String {
+        switch self {
+        case .detective: return "blue"
+        case .horror: return "black"
+        case .thriller: return "red"
+        case .scifi: return "purple"
+        case .fantasy: return "pink"
+        case .heist: return "yellow"
+        case .drama: return "green"
+        case .ancient: return "brown"
+        case .medical: return "gray"
+        case .comedy: return "orange"
+        }
+    }
+
+    var description: String {
+        switch self {
+        case .detective: return "증거 수집 + 프로파일링"
+        case .horror: return "체험형 연출 + 분위기"
+        case .thriller: return "시간 압박 + 공간 이동"
+        case .scifi: return "장치/기계 퍼즐"
+        case .fantasy: return "마법 주문 퍼즐"
+        case .heist: return "금고털이 팀 플레이"
+        case .drama: return "서사 + 깊은 여운"
+        case .ancient: return "유물 찾기 미션"
+        case .medical: return "무서움 + 추리 조합"
+        case .comedy: return "가볍고 웃긴 설정"
+        }
+    }
+}
+
 // MARK: - 사건 파일 (탐정 스토리)
 struct CaseFile: Codable {
     let caseNumber: String      // 사건 번호
+    let theme: EscapeRoomTheme  // 방탈출 테마
     let criminalName: String    // 범인 코드명
     let crimeType: String       // 범죄 유형
     let synopsis: String        // 사건 개요
@@ -306,7 +366,7 @@ final class Achievement {
 
 // MARK: - 추천 코스
 struct TourCourse: Identifiable {
-    let id = UUID()
+    let id: UUID  // 고정 ID 사용
     let name: String
     let description: String
     let caseFile: CaseFile      // 탐정 사건 파일
@@ -321,12 +381,14 @@ struct TourCourse: Identifiable {
         case train = "기차"
         case bus = "버스"
         case car = "자가용"
+        case other = "기타"
 
         var icon: String {
             switch self {
             case .train: return "tram.fill"
             case .bus: return "bus.fill"
             case .car: return "car.fill"
+            case .other: return "figure.walk"
             }
         }
 
@@ -335,6 +397,7 @@ struct TourCourse: Identifiable {
             case .train: return "포항역"
             case .bus: return "포항시외버스터미널"
             case .car: return "포항IC"
+            case .other: return "기타 위치"
             }
         }
     }
@@ -369,10 +432,12 @@ struct RecommendedCourses {
     // MARK: 기차 (포항역 출발)
     static let trainCourses: [TourCourse] = [
         TourCourse(
+            id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
             name: "도심 문화 탐방 코스",
             description: "포항역에서 도보로 즐기는 도심 문화 명소",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-001",
+                theme: .detective,
                 criminalName: "문화의 도둑",
                 crimeType: "예술품 절도",
                 synopsis: "포항 도심의 유명 갤러리에서 고가의 예술품이 사라졌다. 범인은 죽도시장에서 시작해 영일대까지 흔적을 남기고 도주했다.",
@@ -402,10 +467,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "22222222-2222-2222-2222-222222222222")!,
             name: "해안 절경 드라이브 코스",
             description: "포항 동해안을 따라 펼쳐지는 절경",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-002",
+                theme: .thriller,
                 criminalName: "해안의 그림자",
                 crimeType: "보물 밀수",
                 synopsis: "호미곶에서 발견된 고대 유물이 구룡포로 밀반출되려다 실패. 범인이 해안선을 따라 증거물을 숨겨두었다.",
@@ -434,10 +501,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
             name: "역사문화 체험 코스",
             description: "포항의 역사와 문화를 느끼는 코스",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-003",
+                theme: .ancient,
                 criminalName: "시간의 수집가",
                 crimeType: "역사 유물 절도",
                 synopsis: "오어사와 흥해읍성에서 귀중한 고문서가 도난당했다. 범인은 역사관과 미술관을 돌며 단서를 남겼다.",
@@ -466,10 +535,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "22222222-2222-2222-2222-222222222222")!,
             name: "가족 나들이 코스",
             description: "아이들과 함께 즐기는 포항 여행",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-004",
+                theme: .comedy,
                 criminalName: "놀이터의 수수께끼",
                 crimeType: "유아 장난감 절도",
                 synopsis: "과학관과 해양공원에서 교육용 장난감들이 연이어 사라졌다. 범인은 가족 단위 관광객으로 위장했다.",
@@ -498,10 +569,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "33333333-3333-3333-3333-333333333333")!,
             name: "청하 자연 힐링 코스",
             description: "북부 해안의 자연을 만끽하는 코스",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-005",
+                theme: .horror,
                 criminalName: "숲속의 유령",
                 crimeType: "야생화 밀렵",
                 synopsis: "보경사 계곡과 칠포해수욕장에서 희귀 야생화가 불법 채취되었다. 범인은 자연보호구역에 침입했다.",
@@ -533,10 +606,12 @@ struct RecommendedCourses {
     // MARK: 버스 (시외버스터미널 출발)
     static let busCourses: [TourCourse] = [
         TourCourse(
+            id: UUID(uuidString: "44444444-4444-4444-4444-444444444444")!,
             name: "남부권 관광 코스",
             description: "포항 남부 주요 관광지 투어",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-006",
+                theme: .fantasy,
                 criminalName: "남쪽의 전설",
                 crimeType: "관광지 기물 파손",
                 synopsis: "연오랑세오녀테마공원과 월포해수욕장에서 조형물이 훼손되었다. 범인은 남부권을 따라 이동 중.",
@@ -565,10 +640,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "55555555-5555-5555-5555-555555555555")!,
             name: "동해안 일주 코스",
             description: "포항 동해안 주요 명소 완전정복",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-007",
+                theme: .thriller,
                 criminalName: "파도의 사냥꾼",
                 crimeType: "어업 장비 절도",
                 synopsis: "해안가를 따라 고가의 어업 장비가 연쇄 도난당했다. 범인은 해변을 순회하며 범행을 저질렀다.",
@@ -598,10 +675,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "66666666-6666-6666-6666-666666666666")!,
             name: "시내 맛집 투어 코스",
             description: "포항 대표 맛집 순례",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-008",
+                theme: .detective,
                 criminalName: "미식의 유령",
                 crimeType: "레시피 절도",
                 synopsis: "포항 유명 맛집들의 비밀 레시피가 도난당했다. 범인은 음식 평론가로 위장해 접근했다.",
@@ -630,10 +709,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "77777777-7777-7777-7777-777777777777")!,
             name: "근교 자연 탐방 코스",
             description: "포항 근교 자연 명소",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-009",
+                theme: .horror,
                 criminalName: "계곡의 밀렵꾼",
                 crimeType: "생태계 교란",
                 synopsis: "내연산과 운제산에서 멸종위기 동식물이 불법 포획되었다. 범인은 등산객으로 위장했다.",
@@ -661,10 +742,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "88888888-8888-8888-8888-888888888888")!,
             name: "문화예술 체험 코스",
             description: "포항의 문화와 예술을 체험",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-010",
+                theme: .heist,
                 criminalName: "예술의 도둑",
                 crimeType: "예술품 위조",
                 synopsis: "포항 갤러리에서 유명 작품의 위작이 발견되었다. 범인은 예술가로 위장해 작품을 바꿔치기했다.",
@@ -696,10 +779,12 @@ struct RecommendedCourses {
     // MARK: 자가용 (포항IC 출발)
     static let carCourses: [TourCourse] = [
         TourCourse(
+            id: UUID(uuidString: "99999999-9999-9999-9999-999999999999")!,
             name: "포항 완전정복 코스",
             description: "하루에 포항 주요 명소 완전정복",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-011",
+                theme: .heist,
                 criminalName: "도시의 마스터",
                 crimeType: "연쇄 강도",
                 synopsis: "포항 전역에서 발생한 연쇄 강도 사건. 범인은 주요 관광지를 순회하며 범행을 저질렀다.",
@@ -731,10 +816,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")!,
             name: "내륙 산사 순례 코스",
             description: "포항 내륙의 고찰과 계곡",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-012",
+                theme: .drama,
                 criminalName: "산속의 승려",
                 crimeType: "불교 문화재 절도",
                 synopsis: "오어사와 보경사에서 고려시대 불상이 도난당했다. 범인은 순례자로 위장해 접근했다.",
@@ -764,10 +851,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")!,
             name: "해안도로 드라이브 코스",
             description: "동해안을 따라 달리는 최고의 드라이브",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-013",
+                theme: .scifi,
                 criminalName: "질주하는 유령",
                 crimeType: "불법 레이싱",
                 synopsis: "해안도로에서 심야 불법 레이싱이 적발되었다. 범인은 고급 스포츠카로 도주 중이다.",
@@ -798,10 +887,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "cccccccc-cccc-cccc-cccc-cccccccccccc")!,
             name: "포항 힐링 온천 코스",
             description: "자연과 온천을 즐기는 휴양 코스",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-014",
+                theme: .medical,
                 criminalName: "온천의 사기꾼",
                 crimeType: "리조트 사기",
                 synopsis: "온천 리조트에서 고객 정보와 귀중품이 도난당했다. 범인은 직원으로 위장해 침입했다.",
@@ -831,10 +922,12 @@ struct RecommendedCourses {
         ),
 
         TourCourse(
+            id: UUID(uuidString: "dddddddd-dddd-dddd-dddd-dddddddddddd")!,
             name: "남부권 섬마을 코스",
             description: "포항 남부 어촌과 섬 체험",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-015",
+                theme: .heist,
                 criminalName: "섬의 밀수꾼",
                 crimeType: "밀수 및 밀매",
                 synopsis: "남부 어촌에서 수산물 밀수 조직이 적발되었다. 범인은 어선을 이용해 물품을 운반했다.",
@@ -1170,5 +1263,191 @@ extension StampTourLocationManager: CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, monitoringDidFailFor region: CLRegion?, withError error: Error) {
         print("❌ 지오펜스 모니터링 실패: \(region?.identifier ?? "알 수 없음"), \(error.localizedDescription)")
+    }
+}
+
+// MARK: - 대화 시스템
+struct DialogueMessage: Codable, Identifiable {
+    let id = UUID()
+    let speaker: String  // "본부", "탐정", "목격자" 등
+    let text: String
+    let speakerIcon: String  // SF Symbol 이름
+
+    enum CodingKeys: String, CodingKey {
+        case speaker, text, speakerIcon
+    }
+}
+
+// MARK: - 퀘스트 대화
+struct QuestDialogue: Codable {
+    let questId: String
+    let introDialogues: [DialogueMessage]  // 퀘스트 시작 전 대화
+    let successDialogues: [DialogueMessage]  // 성공 후 대화
+    let failureDialogues: [DialogueMessage]?  // 실패 후 대화 (선택사항)
+}
+
+// MARK: - 현재 활성 퀘스트
+@Model
+final class ActiveQuest {
+    var playerId: UUID
+    var courseId: String
+    var currentMissionIndex: Int
+    var questState: String  // "dialogue_intro", "in_progress", "dialogue_success", "dialogue_failure", "completed", "game_over"
+    var startedAt: Date
+    var currentDialogueIndex: Int  // 현재 보고 있는 대화의 인덱스
+
+    // MARK: - 타이머 관리
+    var missionStartTime: Date?     // 현재 미션 시작 시간
+    var missionEndTime: Date?       // 현재 미션 종료 시간 (시작시간 + 제한시간)
+    var missionTimeLimitMinutes: Int?  // 현재 미션의 제한 시간 (분)
+    var notificationIdentifier: String?  // Local notification ID
+
+    init(playerId: UUID, courseId: String) {
+        self.playerId = playerId
+        self.courseId = courseId
+        self.currentMissionIndex = 0
+        self.questState = "dialogue_intro"
+        self.startedAt = Date()
+        self.currentDialogueIndex = 0
+        self.missionStartTime = nil
+        self.missionEndTime = nil
+        self.missionTimeLimitMinutes = nil
+        self.notificationIdentifier = nil
+    }
+
+    var isShowingDialogue: Bool {
+        questState.contains("dialogue")
+    }
+
+    // MARK: - 타이머 관련 메서드
+    func startMissionTimer(timeLimitMinutes: Int) {
+        let now = Date()
+        self.missionStartTime = now
+        self.missionTimeLimitMinutes = timeLimitMinutes
+        self.missionEndTime = Calendar.current.date(byAdding: .minute, value: timeLimitMinutes, to: now)
+
+        print("⏰ [TIMER] 미션 타이머 시작: \(timeLimitMinutes)분")
+        print("⏰ [TIMER] 시작 시간: \(now)")
+        print("⏰ [TIMER] 종료 시간: \(missionEndTime!)")
+    }
+
+    func getRemainingTimeMinutes() -> Int {
+        guard let endTime = missionEndTime else { return 0 }
+        let remaining = endTime.timeIntervalSince(Date())
+        return max(0, Int(ceil(remaining / 60.0)))
+    }
+
+    func getRemainingTimeSeconds() -> Int {
+        guard let endTime = missionEndTime else { return 0 }
+        let remaining = endTime.timeIntervalSince(Date())
+        return max(0, Int(ceil(remaining)))
+    }
+
+    var isTimeExpired: Bool {
+        guard let endTime = missionEndTime else { return false }
+        return Date() >= endTime
+    }
+
+    func clearMissionTimer() {
+        self.missionStartTime = nil
+        self.missionEndTime = nil
+        self.missionTimeLimitMinutes = nil
+        self.notificationIdentifier = nil
+        print("⏰ [TIMER] 미션 타이머 초기화")
+    }
+}
+
+// MARK: - 맛집/카페 카테고리
+enum RestaurantCategory: String, Codable, CaseIterable {
+    case korean = "한식"
+    case snack = "분식"
+    case cafe = "카페"
+    case dessert = "디저트"
+    case seafood = "해산물"
+    case other = "기타"
+
+    var energyRecovery: Int {
+        switch self {
+        case .korean: return 50
+        case .snack: return 30
+        case .cafe: return 20
+        case .dessert: return 15
+        case .seafood: return 60
+        case .other: return 25
+        }
+    }
+
+    var timeBonus: Int {
+        switch self {
+        case .korean: return 0
+        case .snack: return 10
+        case .cafe: return 30
+        case .dessert: return 15
+        case .seafood: return 5
+        case .other: return 10
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .korean: return "bowl.fill"
+        case .snack: return "takeoutbag.and.cup.and.straw.fill"
+        case .cafe: return "cup.and.saucer.fill"
+        case .dessert: return "birthday.cake.fill"
+        case .seafood: return "fish.fill"
+        case .other: return "fork.knife"
+        }
+    }
+
+    var color: String {
+        switch self {
+        case .korean: return "red"
+        case .snack: return "orange"
+        case .cafe: return "brown"
+        case .dessert: return "pink"
+        case .seafood: return "blue"
+        case .other: return "gray"
+        }
+    }
+}
+
+// MARK: - 맛집/휴게소
+struct Restaurant: Identifiable, Codable {
+    let id = UUID()
+    let name: String
+    let category: RestaurantCategory
+    let latitude: Double
+    let longitude: Double
+    let description: String
+    let specialBonus: String?  // 특별 보너스 설명
+
+    enum CodingKeys: String, CodingKey {
+        case name, category, latitude, longitude, description, specialBonus
+    }
+
+    var location: CLLocationCoordinate2D {
+        CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
+}
+
+// MARK: - 맛집 방문 기록
+@Model
+final class RestaurantVisit {
+    var id: UUID
+    var playerId: UUID
+    var restaurantName: String
+    var category: String
+    var visitedAt: Date
+    var energyRecovered: Int
+    var timeRecovered: Int
+
+    init(playerId: UUID, restaurantName: String, category: RestaurantCategory) {
+        self.id = UUID()
+        self.playerId = playerId
+        self.restaurantName = restaurantName
+        self.category = category.rawValue
+        self.visitedAt = Date()
+        self.energyRecovered = category.energyRecovery
+        self.timeRecovered = category.timeBonus
     }
 }

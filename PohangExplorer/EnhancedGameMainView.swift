@@ -19,10 +19,14 @@ struct EnhancedGameMainView: View {
     }
 
     var filteredCourses: [TourCourse] {
+        var courses = allCourses
+
+        // 교통수단 필터
         if let transportation = selectedTransportation {
-            return allCourses.filter { $0.transportation == transportation }
+            courses = courses.filter { $0.transportation == transportation }
         }
-        return allCourses
+
+        return courses
     }
 
     // 완료된 시나리오 수
@@ -49,7 +53,7 @@ struct EnhancedGameMainView: View {
                         // 게임 타이틀
                         GameTitleHeader(completedCount: completedCount, totalCount: allCourses.count)
 
-                        // 퀘스트 필터
+                        // 퀘스트 필터 (교통수단)
                         QuestFilterBar(selectedTransportation: $selectedTransportation)
 
                         // 시나리오/퀘스트 목록
@@ -506,6 +510,7 @@ struct EnhancedScenarioCard: View {
         case .train: return .blue
         case .bus: return .green
         case .car: return .orange
+        case .other: return .purple
         }
     }
 }

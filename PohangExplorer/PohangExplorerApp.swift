@@ -15,6 +15,6 @@ struct PohangExplorerApp: App {
                     locationManager.requestNotificationPermission()
                 }
         }
-        .modelContainer(for: [Place.self, Visit.self, District.self, Scenario.self, MissionCompletion.self, Achievement.self, PlayerProfile.self])
+        .modelContainer(for: [Place.self, Visit.self, District.self, Scenario.self, MissionCompletion.self, Achievement.self, PlayerProfile.self, ActiveQuest.self, RestaurantVisit.self])
     }
 }

@@ -19,6 +19,8 @@
 		A1000012 /* GameMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000013 /* GameMainView.swift */; };
 		A1000014 /* GameIntroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000014 /* GameIntroView.swift */; };
 		A1000015 /* EnhancedGameMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000015 /* EnhancedGameMainView.swift */; };
+		A1000016 /* ActiveQuestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000016 /* ActiveQuestView.swift */; };
+		A1000017 /* QuestDialogues.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000017 /* QuestDialogues.swift */; };
 		A1000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000010 /* Assets.xcassets */; };
 		A1000011 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000011 /* Preview Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -36,6 +38,8 @@
 		A2000013 /* GameMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameMainView.swift; sourceTree = "<group>"; };
 		A2000014 /* GameIntroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameIntroView.swift; sourceTree = "<group>"; };
 		A2000015 /* EnhancedGameMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnhancedGameMainView.swift; sourceTree = "<group>"; };
+		A2000016 /* ActiveQuestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveQuestView.swift; sourceTree = "<group>"; };
+		A2000017 /* QuestDialogues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestDialogues.swift; sourceTree = "<group>"; };
 		A2000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A2000011 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		A2000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -76,6 +80,8 @@
 				A2000013 /* GameMainView.swift */,
 				A2000014 /* GameIntroView.swift */,
 				A2000015 /* EnhancedGameMainView.swift */,
+				A2000016 /* ActiveQuestView.swift */,
+				A2000017 /* QuestDialogues.swift */,
 				A2000010 /* Assets.xcassets */,
 				A2000012 /* Info.plist */,
 				A5000003 /* Preview Content */,
@@ -182,6 +188,8 @@
 				A1000012 /* GameMainView.swift in Sources */,
 				A1000014 /* GameIntroView.swift in Sources */,
 				A1000015 /* EnhancedGameMainView.swift in Sources */,
+				A1000016 /* ActiveQuestView.swift in Sources */,
+				A1000017 /* QuestDialogues.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
