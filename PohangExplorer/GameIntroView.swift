@@ -17,11 +17,16 @@ final class PlayerProfile {
     var preferredTheme: String?  // 선호 테마 (선택사항)
     var preferredTransportation: String?  // 선호 교통수단 (선택사항)
 
-    // MARK: - 리소스 관리
-    var currentEnergy: Int  // 현재 체력
-    var maxEnergy: Int      // 최대 체력
-    var remainingTime: Int  // 남은 시간 (분)
-    var initialTime: Int    // 초기 제한 시간 (분)
+    // MARK: - 코드 입력 횟수 제한 시스템
+    var codeAttempts: Int           // 현재 남은 코드 입력 횟수
+    var maxCodeAttempts: Int        // 최대 코드 입력 횟수
+    var nextAttemptRefillTime: Date?  // 다음 횟수 충전 시간
+
+    // MARK: - 레거시 필드 (호환성 유지용 - 사용 안 함)
+    var currentEnergy: Int = 100
+    var maxEnergy: Int = 100
+    var remainingTime: Int = 480
+    var initialTime: Int = 480
 
     init(nickname: String) {
         self.id = UUID()
@@ -35,11 +40,10 @@ final class PlayerProfile {
         self.completedScenarios = 0
         self.totalDistance = 0.0
 
-        // 초기 리소스 설정
-        self.maxEnergy = 100
-        self.currentEnergy = 100
-        self.initialTime = 480  // 8시간
-        self.remainingTime = 480
+        // 초기 코드 입력 횟수 설정
+        self.maxCodeAttempts = 3
+        self.codeAttempts = 3
+        self.nextAttemptRefillTime = nil
     }
 
     var expToNextLevel: Int {
@@ -78,44 +82,57 @@ final class PlayerProfile {
         self.title = detectiveRank
     }
 
-    // MARK: - 리소스 관리 메서드
-    func consumeEnergy(_ amount: Int) {
-        currentEnergy = max(0, currentEnergy - amount)
+    // MARK: - 코드 입력 횟수 관리 메서드
+
+    /// 코드 입력 시도 (횟수 차감)
+    func consumeCodeAttempt() {
+        guard codeAttempts > 0 else { return }
+        codeAttempts -= 1
+
+        // 횟수가 0이 되면 30분 후 충전 시작
+        if codeAttempts == 0 && nextAttemptRefillTime == nil {
+            nextAttemptRefillTime = Date().addingTimeInterval(30 * 60) // 30분
+        }
     }
 
-    func recoverEnergy(_ amount: Int) {
-        currentEnergy = min(maxEnergy, currentEnergy + amount)
+    /// 충전 시간 체크 및 자동 복구
+    func checkAndRefillAttempts() {
+        guard let refillTime = nextAttemptRefillTime else { return }
+
+        if Date() >= refillTime {
+            // 충전 완료
+            codeAttempts = maxCodeAttempts
+            nextAttemptRefillTime = nil
+        }
     }
 
-    func consumeTime(_ minutes: Int) {
-        remainingTime = max(0, remainingTime - minutes)
+    /// 남은 충전 시간 (초)
+    var remainingRefillTime: TimeInterval {
+        guard let refillTime = nextAttemptRefillTime else { return 0 }
+        return max(0, refillTime.timeIntervalSince(Date()))
     }
 
-    func addTime(_ minutes: Int) {
-        remainingTime = min(initialTime, remainingTime + minutes)
+    /// 충전 중인지 여부
+    var isRefilling: Bool {
+        nextAttemptRefillTime != nil && remainingRefillTime > 0
     }
 
-    var energyPercentage: Double {
-        guard maxEnergy > 0 else { return 0 }
-        return Double(currentEnergy) / Double(maxEnergy)
+    /// 코드 입력 가능 여부
+    var canInputCode: Bool {
+        return codeAttempts > 0
     }
 
-    var timePercentage: Double {
-        guard initialTime > 0 else { return 0 }
-        return Double(remainingTime) / Double(initialTime)
-    }
+    // MARK: - 레거시 메서드 (호환성 유지용 - 아무것도 안 함)
+    func consumeEnergy(_ amount: Int) { }
+    func recoverEnergy(_ amount: Int) { }
+    func consumeTime(_ minutes: Int) { }
+    func addTime(_ minutes: Int) { }
 
-    var isLowEnergy: Bool {
-        currentEnergy < 30
-    }
-
-    var isLowTime: Bool {
-        remainingTime < 60
-    }
-
-    var isGameOver: Bool {
-        currentEnergy <= 0 || remainingTime <= 0
-    }
+    var energyPercentage: Double { 1.0 }
+    var timePercentage: Double { 1.0 }
+    var isLowEnergy: Bool { false }
+    var isLowTime: Bool { false }
+    var isGameOver: Bool { false }
 }
 
 // MARK: - 게임 인트로 뷰
@@ -123,13 +140,15 @@ struct GameIntroView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [PlayerProfile]
 
+    @Binding var hasCompletedIntro: Bool
+
     @State private var showingStory = true
     @State private var storyPhase = 0
     @State private var showingNameInput = false
     @State private var showingTransportationSelection = false
     @State private var playerName = ""
     @State private var selectedTransportation: TourCourse.TransportationType?
-    @State private var isComplete = false
+    @State private var isCreatingPlayer = false  // 중복 생성 방지
 
     let storyTexts = [
         "2025년 1월 15일, 포항시...",
@@ -179,10 +198,21 @@ struct GameIntroView: View {
     }
 
     private func createPlayer() {
-        print("🔍 [DEBUG] createPlayer() 시작")
+        // 중복 생성 방지
+        guard !isCreatingPlayer else {
+            print("⚠️ [DEBUG] 이미 플레이어 생성 중입니다. 중복 실행 방지")
+            return
+        }
 
-        // 기존 데이터 정리 (버그 수정)
-        clearOldData()
+        // 이미 프로필이 있는지 확인
+        if !profiles.isEmpty {
+            print("⚠️ [DEBUG] 이미 프로필이 존재합니다. 새로 생성하지 않고 기존 프로필 사용")
+            hasCompletedIntro = true
+            return
+        }
+
+        isCreatingPlayer = true
+        print("🔍 [DEBUG] createPlayer() 시작 - 새 프로필 생성")
 
         let profile = PlayerProfile(nickname: playerName.isEmpty ? "Detective" : playerName)
         print("🔍 [DEBUG] PlayerProfile 생성 완료: \(profile.nickname)")
@@ -208,18 +238,26 @@ struct GameIntroView: View {
 
         do {
             try modelContext.save()
-            print("✅ [DEBUG] modelContext.save() 성공")
+            print("✅ [DEBUG] modelContext.save() 성공 - 프로필과 퀘스트 저장됨")
+            print("✅ [DEBUG] 인트로 완료 - GameRootView로 전환됩니다")
+
+            // 저장 성공 후 화면 전환 (충분한 지연 시간)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                withAnimation {
+                    hasCompletedIntro = true
+                }
+                print("✅ [DEBUG] hasCompletedIntro = true 설정 완료")
+            }
         } catch {
             print("❌ [DEBUG] modelContext.save() 실패: \(error)")
+            print("❌ [DEBUG] 저장 실패로 인해 화면 전환이 안됩니다")
+            isCreatingPlayer = false  // 실패 시 다시 시도 가능하도록
         }
 
-        print("🔍 [DEBUG] isComplete를 true로 설정")
-        withAnimation {
-            isComplete = true
-        }
         print("🔍 [DEBUG] createPlayer() 완료")
     }
 
+    // 디버그용: 모든 데이터 삭제 (일반적으로 사용 안 함)
     private func clearOldData() {
         print("🗑️ [DEBUG] 기존 데이터 정리 시작")
 
@@ -600,6 +638,8 @@ struct GameRootView: View {
     @Query private var profiles: [PlayerProfile]
     @Query private var activeQuests: [ActiveQuest]
 
+    @AppStorage("hasCompletedIntro") private var hasCompletedIntro = false
+
     var hasProfile: Bool {
         !profiles.isEmpty
     }
@@ -611,21 +651,57 @@ struct GameRootView: View {
 
     var body: some View {
         Group {
-            if !hasProfile {
-                GameIntroView()
-                    .onAppear {
-                        print("📍 [DEBUG] GameRootView: 프로필 없음 -> GameIntroView 표시")
-                    }
-            } else if hasActiveQuest {
+            if hasActiveQuest {
                 ActiveQuestView()
                     .onAppear {
                         print("📍 [DEBUG] GameRootView: 활성 퀘스트 있음 -> ActiveQuestView 표시")
                     }
-            } else {
-                EnhancedGameMainView()
+            } else if hasProfile {
+                // 프로필은 있지만 활성 퀘스트가 없는 경우 -> 자동으로 새 퀘스트 시작
+                ActiveQuestView()
                     .onAppear {
-                        print("📍 [DEBUG] GameRootView: 프로필만 있음 -> EnhancedGameMainView 표시")
+                        print("📍 [DEBUG] GameRootView: 프로필만 있음 -> 자동으로 퀘스트 생성")
+                        createAutoQuest()
                     }
+            } else {
+                // 프로필도 없는 경우 - 인트로로 돌아가기
+                VStack(spacing: 20) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 60))
+                        .foregroundStyle(.orange)
+
+                    Text("프로필을 찾을 수 없습니다")
+                        .font(.headline)
+
+                    Text("데이터 동기화 중...")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
+                    ProgressView()
+                        .padding()
+
+                    // 수동 리셋 버튼 (디버깅용)
+                    Button {
+                        print("🔧 [DEBUG] 수동 리셋 버튼 클릭")
+                        hasCompletedIntro = false
+                    } label: {
+                        Text("인트로로 돌아가기")
+                            .font(.caption)
+                            .foregroundStyle(.blue)
+                    }
+                    .padding()
+                }
+                .onAppear {
+                    print("⚠️ [DEBUG] GameRootView: 프로필 없음")
+                    print("⚠️ [DEBUG] profiles.count: \(profiles.count)")
+                    print("⚠️ [DEBUG] activeQuests.count: \(activeQuests.count)")
+
+                    // 2초 후 자동으로 인트로로 돌아가기
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                        print("⚠️ [DEBUG] 자동 리셋 실행")
+                        hasCompletedIntro = false
+                    }
+                }
             }
         }
         .onAppear {
@@ -636,6 +712,50 @@ struct GameRootView: View {
                 print("📱 [DEBUG] 플레이어 ID: \(player.id)")
                 print("📱 [DEBUG] 플레이어 닉네임: \(player.nickname)")
             }
+        }
+    }
+
+    private func createAutoQuest() {
+        guard let player = profiles.first else { return }
+
+        print("🎯 [AUTO QUEST] 자동 퀘스트 생성 시작")
+
+        // 플레이어의 선호 교통수단 확인
+        let transportationType: TourCourse.TransportationType
+        if let preferredTransportation = player.preferredTransportation,
+           let type = TourCourse.TransportationType(rawValue: preferredTransportation) {
+            transportationType = type
+        } else {
+            transportationType = .train  // 기본값
+        }
+        print("🎯 [AUTO QUEST] 선호 교통수단: \(transportationType.rawValue)")
+
+        // 교통수단에 맞는 첫 번째 코스 선택
+        let firstCourse = getFirstCourse(for: transportationType)
+        print("🎯 [AUTO QUEST] 선택된 코스: \(firstCourse.name)")
+
+        // ActiveQuest 생성
+        let activeQuest = ActiveQuest(playerId: player.id, courseId: firstCourse.id.uuidString)
+        modelContext.insert(activeQuest)
+
+        do {
+            try modelContext.save()
+            print("✅ [AUTO QUEST] 퀘스트 자동 생성 완료")
+        } catch {
+            print("❌ [AUTO QUEST] 퀘스트 생성 실패: \(error)")
+        }
+    }
+
+    private func getFirstCourse(for transportation: TourCourse.TransportationType) -> TourCourse {
+        switch transportation {
+        case .train:
+            return RecommendedCourses.trainCourses[0]
+        case .bus:
+            return RecommendedCourses.busCourses[0]
+        case .car:
+            return RecommendedCourses.carCourses[0]
+        case .other:
+            return RecommendedCourses.trainCourses[0]  // 기본값
         }
     }
 }

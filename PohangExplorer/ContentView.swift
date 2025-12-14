@@ -7,18 +7,46 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var districts: [District]
     @Query private var places: [Place]
+    @Query private var profiles: [PlayerProfile]
     @EnvironmentObject var locationManager: StampTourLocationManager
 
+    @AppStorage("hasCompletedIntro") private var hasCompletedIntro = false
+
     var body: some View {
-        GameRootView()
-            .onAppear {
-                initializeDistrictsIfNeeded()
-                setupLocationMonitoring()
+        Group {
+            if hasCompletedIntro {
+                GameRootView()
+                    .onAppear {
+                        print("📱 [ContentView] GameRootView 표시")
+                    }
+            } else {
+                GameIntroView(hasCompletedIntro: $hasCompletedIntro)
+                    .onAppear {
+                        print("📱 [ContentView] GameIntroView 표시")
+                    }
             }
-            .onChange(of: places) { oldValue, newValue in
-                // 장소가 변경되면 지오펜스 재설정
-                locationManager.setupGeofences(for: newValue)
-            }
+        }
+        .onAppear {
+            initializeDistrictsIfNeeded()
+            setupLocationMonitoring()
+            checkExistingProfile()
+        }
+        .onChange(of: places) { oldValue, newValue in
+            // 장소가 변경되면 지오펜스 재설정
+            locationManager.setupGeofences(for: newValue)
+        }
+    }
+
+    private func checkExistingProfile() {
+        // 프로필이 있는데 hasCompletedIntro가 false면 true로 설정
+        if !profiles.isEmpty && !hasCompletedIntro {
+            print("✅ [ContentView] 기존 프로필 발견: \(profiles.first?.nickname ?? "") - 인트로 건너뛰기")
+            hasCompletedIntro = true
+        } else if profiles.isEmpty && hasCompletedIntro {
+            // 프로필이 없는데 hasCompletedIntro가 true면 리셋 (데이터 삭제된 경우)
+            print("⚠️ [ContentView] 프로필 없음 - 인트로로 리셋")
+            hasCompletedIntro = false
+        }
     }
     
     private func initializeDistrictsIfNeeded() {

@@ -367,7 +367,8 @@ final class Achievement {
 // MARK: - 추천 코스
 struct TourCourse: Identifiable {
     let id: UUID  // 고정 ID 사용
-    let name: String
+    let name: String  // 개발자용 내부 이름 (예: "도심 문화 탐방 코스")
+    let storyTitle: String  // 플레이어에게 보여질 스토리 제목 (예: "사라진 그림자를 찾아서")
     let description: String
     let caseFile: CaseFile      // 탐정 사건 파일
     let transportation: TransportationType
@@ -376,6 +377,7 @@ struct TourCourse: Identifiable {
     let places: [CoursePlace]
     let totalDistance: String
     let missions: [Mission]  // 추가: 코스별 미션 리스트
+    let clearCode: String  // 시나리오 클리어 코드 (예: "SHADOW", "TRUTH")
 
     enum TransportationType: String, CaseIterable {
         case train = "기차"
@@ -434,15 +436,16 @@ struct RecommendedCourses {
         TourCourse(
             id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
             name: "도심 문화 탐방 코스",
+            storyTitle: "사라진 그림자를 찾아서",
             description: "포항역에서 도보로 즐기는 도심 문화 명소",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-001",
                 theme: .detective,
-                criminalName: "문화의 도둑",
-                crimeType: "예술품 절도",
-                synopsis: "포항 도심의 유명 갤러리에서 고가의 예술품이 사라졌다. 범인은 죽도시장에서 시작해 영일대까지 흔적을 남기고 도주했다.",
-                suspectDescription: "푸른 모자를 쓰고 카메라를 든 인물. 문화시설 주변에서 목격됨.",
-                reward: "700 포인트 + '문화 수호자' 칭호"
+                criminalName: "그림자 (The Shadow)",
+                crimeType: "문화재 연쇄 절도",
+                synopsis: "포항 일대에서 발생한 문화재 및 예술품 연쇄 절도 사건. 범인 '그림자'를 추적하여 도난품을 회수하라.",
+                suspectDescription: "검은 모자, 검은 옷 착용. 큰 가방 소지. 문화시설 주변에서 목격됨.",
+                reward: "3,730 포인트 + '문화 수호자' 칭호"
             ),
             transportation: .train,
             duration: "4-5시간",
@@ -455,20 +458,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "포항문화예술회관", category: "문화시설", latitude: 36.0389, longitude: 129.3617, visitDuration: "60분", description: "공연 및 전시 관람", transportInfo: "버스 105번 15분")
             ],
             totalDistance: "약 12km",
-            missions: [
-                Mission(type: .stamp, title: "포항역 스탬프 획득", description: "여정의 시작점인 포항역에서 스탬프를 획득하세요", locationName: "포항역", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "죽도시장 맛집 인증샷", description: "죽도시장에서 포항 대표 음식(물회 or 회)와 함께 사진을 찍어주세요", locationName: "죽도시장", requiredProof: "음식 사진", timeLimit: nil, points: 150),
-                Mission(type: .timeLimit, title: "영일대 스피드 챌린지", description: "20분 안에 영일대해수욕장에 도착하세요!", locationName: "영일대해수욕장", requiredProof: "위치 인증", timeLimit: 20, points: 200),
-                Mission(type: .photo, title: "영일대 스카이워크 인증", description: "영일대 스카이워크에서 바다를 배경으로 사진을 찍어주세요", locationName: "영일대해수욕장", requiredProof: "배경 사진", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "운하 산책 후기 남기기", description: "포항운하를 산책한 후 감상평을 남겨주세요", locationName: "포항운하", requiredProof: "텍스트 메시지", timeLimit: nil, points: 100),
-                Mission(type: .hidden, title: "숨은 조형물 찾기", description: "운하 카페거리에 숨어있는 특별한 조형물을 찾아보세요", locationName: "포항운하", requiredProof: "조형물 사진", timeLimit: nil, points: 250),
-                Mission(type: .stamp, title: "문화예술회관 스탬프", description: "포항문화예술회관에서 최종 스탬프를 획득하세요", locationName: "포항문화예술회관", requiredProof: "위치 인증", timeLimit: nil, points: 150)
-            ]
+            missions: MissionManager.도심문화탐방_미션들,
+            clearCode: "SHADOW"
         ),
 
         TourCourse(
             id: UUID(uuidString: "22222222-2222-2222-2222-222222222222")!,
             name: "해안 절경 드라이브 코스",
+            storyTitle: "동해의 비밀",
             description: "포항 동해안을 따라 펼쳐지는 절경",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-002",
@@ -491,18 +488,48 @@ struct RecommendedCourses {
             ],
             totalDistance: "약 85km",
             missions: [
-                Mission(type: .stamp, title: "포항역 출발 스탬프", description: "장거리 여정의 시작점에서 스탬프를 획득하세요", locationName: "포항역", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "상생의 손 인증샷", description: "호미곶의 상징 '상생의 손' 조형물과 함께 사진을 찍어주세요", locationName: "호미곶", requiredProof: "조형물 사진", timeLimit: nil, points: 200),
-                Mission(type: .message, title: "호미곶 일출 소망 남기기", description: "한반도 최동단에서 당신의 소망을 남겨주세요", locationName: "호미곶", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .photo, title: "일본인가옥거리 건축물 찍기", description: "근대문화역사거리의 일본식 건축물을 촬영하세요", locationName: "구룡포 근대문화역사거리", requiredProof: "건축물 사진", timeLimit: nil, points: 150),
-                Mission(type: .stamp, title: "과메기 맛집 스탬프", description: "구룡포 명물 과메기를 맛보고 스탬프를 획득하세요", locationName: "과메기마을", requiredProof: "위치 인증", timeLimit: nil, points: 200),
-                Mission(type: .hidden, title: "장기곶 숨은 벽화 찾기", description: "등대 주변에 숨어있는 특별한 벽화를 찾아보세요", locationName: "장기곶", requiredProof: "벽화 사진", timeLimit: nil, points: 250)
-            ]
+                MissionManager.getMission(.포항역_스탬프_획득),
+                MissionManager.getMission(.호미곶_상생의손_사진),
+                MissionManager.createCustomMission(
+                    type: .message,
+                    title: "호미곶 일출 소망 남기기",
+                    description: "한반도 최동단에서 당신의 소망을 남겨주세요",
+                    locationName: "호미곶",
+                    requiredProof: "텍스트 메시지",
+                    points: 150
+                ),
+                MissionManager.createCustomMission(
+                    type: .photo,
+                    title: "일본인가옥거리 건축물 찍기",
+                    description: "근대문화역사거리의 일본식 건축물을 촬영하세요",
+                    locationName: "구룡포 근대문화역사거리",
+                    requiredProof: "건축물 사진",
+                    points: 150
+                ),
+                MissionManager.createCustomMission(
+                    type: .stamp,
+                    title: "과메기 맛집 스탬프",
+                    description: "구룡포 명물 과메기를 맛보고 스탬프를 획득하세요",
+                    locationName: "과메기마을",
+                    requiredProof: "위치 인증",
+                    points: 200
+                ),
+                MissionManager.createCustomMission(
+                    type: .hidden,
+                    title: "장기곶 숨은 벽화 찾기",
+                    description: "등대 주변에 숨어있는 특별한 벽화를 찾아보세요",
+                    locationName: "장기곶",
+                    requiredProof: "벽화 사진",
+                    points: 250
+                )
+            ],
+            clearCode: "OCEAN"
         ),
 
         TourCourse(
-            id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
+            id: UUID(uuidString: "33333333-3333-3333-3333-333333333333")!,
             name: "역사문화 체험 코스",
+            storyTitle: "시간을 거스르는 여행",
             description: "포항의 역사와 문화를 느끼는 코스",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-003",
@@ -524,19 +551,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "포스코역사관", category: "문화시설", latitude: 36.0178, longitude: 129.3511, visitDuration: "90분", description: "한국 철강산업의 역사", transportInfo: "버스 40분")
             ],
             totalDistance: "약 25km",
-            missions: [
-                Mission(type: .stamp, title: "역사여행 시작", description: "포항역에서 역사문화 탐방의 시작을 알리세요", locationName: "포항역", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "가장 인상깊은 전시작품", description: "시립미술관에서 가장 마음에 드는 작품과 함께 사진을 남기세요", locationName: "포항시립미술관", requiredProof: "작품 사진", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "고찰에서의 명상", description: "오어사에서 느낀 평온함을 글로 표현해주세요", locationName: "오어사", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .stamp, title: "읍성 탐방 완료", description: "흥해읍성을 돌아보고 스탬프를 획득하세요", locationName: "흥해읍성", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "철강의 역사 퀴즈", description: "포스코역사관에서 포스코 설립 연도를 찾아보세요", locationName: "포스코역사관", requiredProof: "연도 텍스트", timeLimit: nil, points: 200),
-                Mission(type: .photo, title: "역사관 전시물 인증", description: "포스코역사관의 대표 전시물을 촬영하세요", locationName: "포스코역사관", requiredProof: "전시물 사진", timeLimit: nil, points: 150)
-            ]
+            missions: MissionManager.역사문화체험_미션들,
+        clearCode: "OCEAN"
         ),
 
         TourCourse(
-            id: UUID(uuidString: "22222222-2222-2222-2222-222222222222")!,
+            id: UUID(uuidString: "44444444-4444-4444-4444-444444444444")!,
             name: "가족 나들이 코스",
+            storyTitle: "행복한 가족의 하루",
             description: "아이들과 함께 즐기는 포항 여행",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-004",
@@ -558,19 +580,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "환호공원", category: "자연", latitude: 36.0633, longitude: 129.3789, visitDuration: "60분", description: "산책과 놀이터", transportInfo: "버스 15분")
             ],
             totalDistance: "약 18km",
-            missions: [
-                Mission(type: .stamp, title: "가족여행 출발!", description: "온 가족이 함께 포항역에서 여행을 시작하세요", locationName: "포항역", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "해양생물과 함께", description: "해양과학관에서 가장 좋아하는 해양생물과 사진을 찍어주세요", locationName: "포항해양과학관", requiredProof: "생물 사진", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "모래성 건축가", description: "영일대 해변에서 가족이 함께 만든 모래성을 촬영하세요", locationName: "영일대해수욕장", requiredProof: "모래성 사진", timeLimit: nil, points: 200),
-                Mission(type: .stamp, title: "영일대 스탬프", description: "영일대해수욕장에서 스탬프를 획득하세요", locationName: "영일대해수욕장", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "가족 여행 소감", description: "아이들과 함께한 여행의 소감을 남겨주세요", locationName: "송도해수욕장", requiredProof: "텍스트 메시지", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "환호공원 놀이터", description: "환호공원에서 아이들이 노는 모습을 사진으로 남기세요", locationName: "환호공원", requiredProof: "가족 사진", timeLimit: nil, points: 150)
-            ]
+            missions: MissionManager.가족나들이_미션들,
+        clearCode: "HISTORY"
         ),
 
         TourCourse(
-            id: UUID(uuidString: "33333333-3333-3333-3333-333333333333")!,
+            id: UUID(uuidString: "55555555-5555-5555-5555-555555555555")!,
             name: "청하 자연 힐링 코스",
+            storyTitle: "자연이 주는 위안",
             description: "북부 해안의 자연을 만끽하는 코스",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-005",
@@ -592,14 +609,8 @@ struct RecommendedCourses {
                 CoursePlace(name: "청하한우마을", category: "맛집", latitude: 36.1667, longitude: 129.3333, visitDuration: "60분", description: "청하 한우 맛집", transportInfo: "버스 30분")
             ],
             totalDistance: "약 45km",
-            missions: [
-                Mission(type: .stamp, title: "힐링 여행 시작", description: "포항역에서 자연 힐링 여행을 시작하세요", locationName: "포항역", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "계곡의 청정함", description: "청하골 계곡의 맑은 물을 촬영하세요", locationName: "청하골", requiredProof: "계곡 사진", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "자연에서의 명상", description: "청하골 계곡에서 느낀 평화로움을 글로 남겨주세요", locationName: "청하골", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .stamp, title: "칠포 해변 스탬프", description: "한적한 칠포해수욕장에서 스탬프를 획득하세요", locationName: "칠포해수욕장", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "월포 일출 명당 찾기", description: "월포해수욕장에서 최고의 일출 포인트를 찾아보세요", locationName: "월포해수욕장", requiredProof: "일출 포인트 사진", timeLimit: nil, points: 200),
-                Mission(type: .photo, title: "청하한우 인증", description: "청하 명품 한우 요리와 함께 사진을 찍어주세요", locationName: "청하한우마을", requiredProof: "음식 사진", timeLimit: nil, points: 200)
-            ]
+            missions: MissionManager.자연힐링_미션들,
+        clearCode: "FAMILY"
         )
     ]
 
@@ -608,6 +619,7 @@ struct RecommendedCourses {
         TourCourse(
             id: UUID(uuidString: "44444444-4444-4444-4444-444444444444")!,
             name: "남부권 관광 코스",
+            storyTitle: "남쪽의 전설을 찾아서",
             description: "포항 남부 주요 관광지 투어",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-006",
@@ -629,19 +641,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "포항제철소 전망대", category: "관광지", latitude: 36.0200, longitude: 129.3800, visitDuration: "60분", description: "제철소 야경", transportInfo: "버스 30분")
             ],
             totalDistance: "약 20km",
-            missions: [
-                Mission(type: .stamp, title: "버스터미널 출발", description: "포항시외버스터미널에서 여정을 시작하세요", locationName: "포항시외버스터미널", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "송도 해변 인증", description: "송도해수욕장의 파도와 함께 사진을 찍어주세요", locationName: "송도해수욕장", requiredProof: "해변 사진", timeLimit: nil, points: 150),
-                Mission(type: .timeLimit, title: "포스텍 스피드 투어", description: "30분 안에 포스텍에 도착하세요", locationName: "포스텍", requiredProof: "위치 인증", timeLimit: 30, points: 200),
-                Mission(type: .stamp, title: "명문대 스탬프", description: "포스텍 캠퍼스에서 스탬프를 획득하세요", locationName: "포스텍", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "강변 산책 후기", description: "형산강둘레길을 걸으며 느낀 감상을 남겨주세요", locationName: "형산강둘레길", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "야경 명소 발견", description: "제철소 전망대에서 가장 아름다운 야경 포인트를 찾아보세요", locationName: "포항제철소 전망대", requiredProof: "야경 사진", timeLimit: nil, points: 250)
-            ]
+            missions: MissionManager.송도포스텍_미션들,
+        clearCode: "NATURE"
         ),
 
         TourCourse(
             id: UUID(uuidString: "55555555-5555-5555-5555-555555555555")!,
             name: "동해안 일주 코스",
+            storyTitle: "바람이 부는 해안선",
             description: "포항 동해안 주요 명소 완전정복",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-007",
@@ -663,20 +670,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "영일대해수욕장", category: "자연", latitude: 36.0756, longitude: 129.3825, visitDuration: "90분", description: "해변 산책", transportInfo: "버스 200번 60분")
             ],
             totalDistance: "약 95km",
-            missions: [
-                Mission(type: .stamp, title: "동해안 일주 출발", description: "포항시외버스터미널에서 긴 여정을 시작하세요", locationName: "포항시외버스터미널", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .timeLimit, title: "호미곶 극한 챌린지", description: "90분 안에 호미곶에 도착하세요!", locationName: "호미곶", requiredProof: "위치 인증", timeLimit: 90, points: 300),
-                Mission(type: .photo, title: "상생의 손 일출", description: "호미곶 상생의 손 조형물과 바다를 배경으로 사진을 찍어주세요", locationName: "호미곶", requiredProof: "조형물 사진", timeLimit: nil, points: 200),
-                Mission(type: .stamp, title: "구룡포항 스탬프", description: "구룡포항에서 스탬프를 획득하세요", locationName: "구룡포항", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "어항의 삶", description: "구룡포항에서 본 어부들의 삶에 대한 소감을 남겨주세요", locationName: "구룡포항", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "장기곶 숨은 등대", description: "장기곶에서 가장 오래된 등대를 찾아보세요", locationName: "장기곶", requiredProof: "등대 사진", timeLimit: nil, points: 250),
-                Mission(type: .photo, title: "영일대 피날레", description: "영일대해수욕장에서 여정의 마지막을 기념하는 사진을 남기세요", locationName: "영일대해수욕장", requiredProof: "기념 사진", timeLimit: nil, points: 200)
-            ]
+            missions: MissionManager.동해안일주_미션들,
+        clearCode: "COASTLINE"
         ),
 
         TourCourse(
             id: UUID(uuidString: "66666666-6666-6666-6666-666666666666")!,
             name: "시내 맛집 투어 코스",
+            storyTitle: "레시피의 비밀",
             description: "포항 대표 맛집 순례",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-008",
@@ -698,19 +699,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "연일읍 순대골목", category: "맛집", latitude: 35.9833, longitude: 129.3500, visitDuration: "60분", description: "포항 순대 맛집", transportInfo: "버스 200번 50분")
             ],
             totalDistance: "약 75km",
-            missions: [
-                Mission(type: .stamp, title: "맛집 투어 시작", description: "포항시외버스터미널에서 미식 여행을 시작하세요", locationName: "포항시외버스터미널", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "죽도시장 물회 인증", description: "죽도시장의 신선한 물회와 함께 사진을 찍어주세요", locationName: "죽도시장", requiredProof: "음식 사진", timeLimit: nil, points: 200),
-                Mission(type: .message, title: "물회 맛 평가", description: "죽도시장 물회를 먹고 맛에 대한 평가를 남겨주세요", locationName: "죽도시장", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .stamp, title: "과메기 명인 스탬프", description: "구룡포 과메기거리에서 스탬프를 획득하세요", locationName: "구룡포 과메기거리", requiredProof: "위치 인증", timeLimit: nil, points: 200),
-                Mission(type: .photo, title: "대게 인증샷", description: "양포항에서 싱싱한 대게와 함께 사진을 남기세요", locationName: "양포항", requiredProof: "음식 사진", timeLimit: nil, points: 200),
-                Mission(type: .hidden, title: "순대 맛집의 비밀", description: "연일읍 순대골목에서 가장 오래된 맛집을 찾아보세요", locationName: "연일읍 순대골목", requiredProof: "가게 사진", timeLimit: nil, points: 200)
-            ]
+            missions: MissionManager.맛집투어_미션들,
+        clearCode: "LEGEND"
         ),
 
         TourCourse(
             id: UUID(uuidString: "77777777-7777-7777-7777-777777777777")!,
             name: "근교 자연 탐방 코스",
+            storyTitle: "계곡의 그림자",
             description: "포항 근교 자연 명소",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-009",
@@ -731,19 +727,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "칠포해수욕장", category: "자연", latitude: 36.1800, longitude: 129.4100, visitDuration: "90분", description: "조용한 해변", transportInfo: "버스 60분")
             ],
             totalDistance: "약 70km",
-            missions: [
-                Mission(type: .stamp, title: "자연 탐방 출발", description: "포항시외버스터미널에서 자연 탐방을 시작하세요", locationName: "포항시외버스터미널", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "12폭포 중 가장 아름다운 폭포", description: "내연산 12폭포 중 가장 인상깊은 폭포를 촬영하세요", locationName: "내연산", requiredProof: "폭포 사진", timeLimit: nil, points: 200),
-                Mission(type: .timeLimit, title: "산악 트레킹 챌린지", description: "3시간 안에 내연산 트레킹을 완료하세요", locationName: "내연산", requiredProof: "완료 인증", timeLimit: 180, points: 300),
-                Mission(type: .message, title: "고찰에서의 깨달음", description: "보경사에서 느낀 평화와 깨달음을 글로 남겨주세요", locationName: "보경사", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .stamp, title: "보경사 스탬프", description: "천년 고찰 보경사에서 스탬프를 획득하세요", locationName: "보경사", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "칠포 숨은 명당", description: "칠포해수욕장에서 현지인만 아는 조용한 포인트를 찾아보세요", locationName: "칠포해수욕장", requiredProof: "숨은 장소 사진", timeLimit: nil, points: 250)
-            ]
+            missions: MissionManager.내연산트레킹_미션들,
+        clearCode: "RECIPE"
         ),
 
         TourCourse(
             id: UUID(uuidString: "88888888-8888-8888-8888-888888888888")!,
             name: "문화예술 체험 코스",
+            storyTitle: "진품을 찾아서",
             description: "포항의 문화와 예술을 체험",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-010",
@@ -765,14 +756,8 @@ struct RecommendedCourses {
                 CoursePlace(name: "구시가지 골목투어", category: "관광지", latitude: 36.0325, longitude: 129.3656, visitDuration: "60분", description: "근대 건축물 탐방", transportInfo: "도보 10분")
             ],
             totalDistance: "약 15km",
-            missions: [
-                Mission(type: .stamp, title: "문화예술 여행 시작", description: "포항시외버스터미널에서 문화예술 탐방을 시작하세요", locationName: "포항시외버스터미널", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "예술작품 인증", description: "시립미술관에서 가장 감동적인 작품을 촬영하세요", locationName: "포항시립미술관", requiredProof: "작품 사진", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "예술에 대한 소감", description: "시립미술관 전시를 보고 느낀 점을 글로 남겨주세요", locationName: "포항시립미술관", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .stamp, title: "스페이스워크 스탬프", description: "복합문화공간 스페이스워크에서 스탬프를 획득하세요", locationName: "스페이스워크", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "공연장 숨은 역사", description: "포항문화예술회관의 건립 연도를 찾아보세요", locationName: "포항문화예술회관", requiredProof: "연도 텍스트", timeLimit: nil, points: 200),
-                Mission(type: .photo, title: "근대 건축물 발견", description: "구시가지에서 가장 오래된 건축물을 찾아 촬영하세요", locationName: "구시가지 골목투어", requiredProof: "건축물 사진", timeLimit: nil, points: 200)
-            ]
+            missions: MissionManager.문화예술탐방_미션들,
+        clearCode: "VALLEY"
         )
     ]
 
@@ -781,6 +766,7 @@ struct RecommendedCourses {
         TourCourse(
             id: UUID(uuidString: "99999999-9999-9999-9999-999999999999")!,
             name: "포항 완전정복 코스",
+            storyTitle: "하루에 담은 포항",
             description: "하루에 포항 주요 명소 완전정복",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-011",
@@ -803,21 +789,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "죽도시장", category: "맛집", latitude: 36.0325, longitude: 129.3656, visitDuration: "60분", description: "저녁 식사", transportInfo: "차량 15분")
             ],
             totalDistance: "약 120km",
-            missions: [
-                Mission(type: .stamp, title: "완전정복 도전 시작", description: "포항IC에서 하루 완전정복 챌린지를 시작하세요", locationName: "포항IC", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .message, title: "고찰의 평화", description: "보경사에서 느낀 고요함을 글로 표현해주세요", locationName: "보경사", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .timeLimit, title: "호미곶 드라이브 챌린지", description: "60분 안에 호미곶에 도착하세요!", locationName: "호미곶", requiredProof: "위치 인증", timeLimit: 60, points: 300),
-                Mission(type: .photo, title: "상생의 손 인증", description: "호미곶의 상징 상생의 손과 함께 사진을 남기세요", locationName: "호미곶", requiredProof: "조형물 사진", timeLimit: nil, points: 200),
-                Mission(type: .stamp, title: "역사거리 스탬프", description: "구룡포 근대문화역사거리에서 스탬프를 획득하세요", locationName: "구룡포 근대문화역사거리", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "일본인가옥의 비밀", description: "일본인가옥거리에서 가장 오래된 가옥을 찾아보세요", locationName: "구룡포 근대문화역사거리", requiredProof: "가옥 사진", timeLimit: nil, points: 250),
-                Mission(type: .photo, title: "영일대 일몰", description: "영일대해수욕장에서 아름다운 일몰 사진을 찍어주세요", locationName: "영일대해수욕장", requiredProof: "일몰 사진", timeLimit: nil, points: 200),
-                Mission(type: .stamp, title: "죽도시장 피날레", description: "죽도시장에서 하루 여정의 마지막 스탬프를 획득하세요", locationName: "죽도시장", requiredProof: "위치 인증", timeLimit: nil, points: 200)
-            ]
+            missions: MissionManager.포항완전정복_미션들,
+        clearCode: "POHANG"
         ),
 
         TourCourse(
             id: UUID(uuidString: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")!,
             name: "내륙 산사 순례 코스",
+            storyTitle: "고요한 마음의 여행",
             description: "포항 내륙의 고찰과 계곡",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-012",
@@ -839,20 +818,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "보경사", category: "문화시설", latitude: 36.1450, longitude: 129.2050, visitDuration: "60분", description: "사찰 참배", transportInfo: "도보 10분")
             ],
             totalDistance: "약 65km",
-            missions: [
-                Mission(type: .stamp, title: "산사순례 출발", description: "포항IC에서 산사순례 여정을 시작하세요", locationName: "포항IC", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "오어사 고찰 인증", description: "신라시대 고찰 오어사의 전각을 촬영하세요", locationName: "오어사", requiredProof: "사찰 사진", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "치유의 숲 명상", description: "운제산 치유의 숲에서 느낀 힐링의 경험을 글로 남겨주세요", locationName: "운제산 치유의 숲", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .stamp, title: "치유의 숲 스탬프", description: "운제산 치유의 숲에서 스탬프를 획득하세요", locationName: "운제산 치유의 숲", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .photo, title: "12폭포 컬렉션", description: "내연산 12폭포 중 3개 이상의 폭포를 촬영하세요", locationName: "내연산 12폭포", requiredProof: "폭포 사진들", timeLimit: nil, points: 250),
-                Mission(type: .hidden, title: "보경사 숨은 보물", description: "보경사에서 천년 역사의 유물을 찾아보세요", locationName: "보경사", requiredProof: "유물 사진", timeLimit: nil, points: 250),
-                Mission(type: .stamp, title: "보경사 최종 스탬프", description: "천년 고찰 보경사에서 순례의 마지막 스탬프를 획득하세요", locationName: "보경사", requiredProof: "위치 인증", timeLimit: nil, points: 200)
-            ]
+            missions: MissionManager.산사순례_미션들,
+        clearCode: "AUTHENTIC"
         ),
 
         TourCourse(
             id: UUID(uuidString: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")!,
             name: "해안도로 드라이브 코스",
+            storyTitle: "질주하는 해안선",
             description: "동해안을 따라 달리는 최고의 드라이브",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-013",
@@ -875,20 +848,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "영일대해수욕장", category: "자연", latitude: 36.0756, longitude: 129.3825, visitDuration: "90분", description: "야경 감상", transportInfo: "차량 40분")
             ],
             totalDistance: "약 110km",
-            missions: [
-                Mission(type: .stamp, title: "해안 드라이브 시작", description: "포항IC에서 동해안 드라이브를 시작하세요", locationName: "포항IC", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "월포 일출 명소", description: "월포해수욕장의 아름다운 해안선을 촬영하세요", locationName: "월포해수욕장", requiredProof: "해안 사진", timeLimit: nil, points: 150),
-                Mission(type: .stamp, title: "호미곶 스탬프", description: "한반도 최동단 호미곶에서 스탬프를 획득하세요", locationName: "호미곶", requiredProof: "위치 인증", timeLimit: nil, points: 200),
-                Mission(type: .message, title: "최동단에서의 소감", description: "한반도 최동단에 서서 느낀 감정을 글로 남겨주세요", locationName: "호미곶", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .photo, title: "구룡포 어항 풍경", description: "구룡포항의 생동감 넘치는 어항 모습을 담아주세요", locationName: "구룡포항", requiredProof: "어항 사진", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "장기곶 등대 역사", description: "장기곶 등대의 역사를 찾아보세요", locationName: "장기곶", requiredProof: "등대 정보 텍스트", timeLimit: nil, points: 200),
-                Mission(type: .photo, title: "영일대 야경 인증", description: "영일대해수욕장의 환상적인 야경을 촬영하세요", locationName: "영일대해수욕장", requiredProof: "야경 사진", timeLimit: nil, points: 250)
-            ]
+            missions: MissionManager.해안드라이브_미션들,
+        clearCode: "MONK"
         ),
 
         TourCourse(
             id: UUID(uuidString: "cccccccc-cccc-cccc-cccc-cccccccccccc")!,
             name: "포항 힐링 온천 코스",
+            storyTitle: "온천에서의 쉼표",
             description: "자연과 온천을 즐기는 휴양 코스",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-014",
@@ -910,20 +877,14 @@ struct RecommendedCourses {
                 CoursePlace(name: "청하한우마을", category: "맛집", latitude: 36.1667, longitude: 129.3333, visitDuration: "60분", description: "한우 맛집", transportInfo: "차량 5분")
             ],
             totalDistance: "약 55km",
-            missions: [
-                Mission(type: .stamp, title: "힐링 여행 출발", description: "포항IC에서 온천 힐링 여행을 시작하세요", locationName: "포항IC", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "북부 해변의 고요함", description: "한적한 북부해수욕장의 평화로운 풍경을 담아주세요", locationName: "북부해수욕장", requiredProof: "해변 사진", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "온천욕 후기", description: "청하온천에서의 힐링 경험을 글로 남겨주세요", locationName: "청하온천", requiredProof: "텍스트 메시지", timeLimit: nil, points: 200),
-                Mission(type: .stamp, title: "청하온천 스탬프", description: "청하온천에서 스탬프를 획득하세요", locationName: "청하온천", requiredProof: "위치 인증", timeLimit: nil, points: 150),
-                Mission(type: .photo, title: "계곡의 청정함", description: "청하골 계곡의 맑은 자연을 사진으로 남기세요", locationName: "청하골", requiredProof: "계곡 사진", timeLimit: nil, points: 150),
-                Mission(type: .hidden, title: "한우마을 명인 찾기", description: "청하한우마을에서 한우 명인을 찾아보세요", locationName: "청하한우마을", requiredProof: "명인 인증", timeLimit: nil, points: 200),
-                Mission(type: .photo, title: "청하한우 미식", description: "청하 명품 한우 요리를 촬영하세요", locationName: "청하한우마을", requiredProof: "음식 사진", timeLimit: nil, points: 200)
-            ]
+            missions: MissionManager.온천힐링_미션들,
+        clearCode: "SPEEDING"
         ),
 
         TourCourse(
             id: UUID(uuidString: "dddddddd-dddd-dddd-dddd-dddddddddddd")!,
             name: "남부권 섬마을 코스",
+            storyTitle: "섬의 비밀",
             description: "포항 남부 어촌과 섬 체험",
             caseFile: CaseFile(
                 caseNumber: "CASE-2025-015",
@@ -946,15 +907,8 @@ struct RecommendedCourses {
                 CoursePlace(name: "연일읍", category: "맛집", latitude: 35.9833, longitude: 129.3500, visitDuration: "60분", description: "저녁 식사", transportInfo: "차량 30분")
             ],
             totalDistance: "약 85km",
-            missions: [
-                Mission(type: .stamp, title: "어촌 체험 시작", description: "포항IC에서 남부권 어촌 체험을 시작하세요", locationName: "포항IC", requiredProof: "위치 인증", timeLimit: nil, points: 100),
-                Mission(type: .photo, title: "구룡포항 어선 인증", description: "구룡포항의 색색깔 어선들을 촬영하세요", locationName: "구룡포항", requiredProof: "어선 사진", timeLimit: nil, points: 150),
-                Mission(type: .message, title: "어촌의 삶", description: "구룡포항에서 느낀 어촌 사람들의 삶에 대해 글을 남겨주세요", locationName: "구룡포항", requiredProof: "텍스트 메시지", timeLimit: nil, points: 150),
-                Mission(type: .stamp, title: "양포항 대게 스탬프", description: "대게 명소 양포항에서 스탬프를 획득하세요", locationName: "양포항", requiredProof: "위치 인증", timeLimit: nil, points: 200),
-                Mission(type: .photo, title: "대게 미식 인증", description: "양포항의 싱싱한 대게 요리를 촬영하세요", locationName: "양포항", requiredProof: "음식 사진", timeLimit: nil, points: 200),
-                Mission(type: .hidden, title: "장기읍성 역사 퀴즈", description: "장기읍성의 건립 시기를 찾아보세요", locationName: "장기읍성", requiredProof: "역사 정보 텍스트", timeLimit: nil, points: 200),
-                Mission(type: .photo, title: "장기곶 일몰 인증", description: "장기곶 등대에서 환상적인 일몰을 촬영하세요", locationName: "장기곶 등대", requiredProof: "일몰 사진", timeLimit: nil, points: 250)
-            ]
+            missions: MissionManager.남부권어촌체험_미션들,
+        clearCode: "HEALING"
         )
     ]
 }
@@ -1302,6 +1256,9 @@ final class ActiveQuest {
     var missionTimeLimitMinutes: Int?  // 현재 미션의 제한 시간 (분)
     var notificationIdentifier: String?  // Local notification ID
 
+    // MARK: - 힌트 수집
+    var collectedHints: [String]  // 수집한 힌트 알파벳 배열
+
     init(playerId: UUID, courseId: String) {
         self.playerId = playerId
         self.courseId = courseId
@@ -1313,6 +1270,7 @@ final class ActiveQuest {
         self.missionEndTime = nil
         self.missionTimeLimitMinutes = nil
         self.notificationIdentifier = nil
+        self.collectedHints = []
     }
 
     var isShowingDialogue: Bool {
@@ -1338,9 +1296,15 @@ final class ActiveQuest {
     }
 
     func getRemainingTimeSeconds() -> Int {
-        guard let endTime = missionEndTime else { return 0 }
-        let remaining = endTime.timeIntervalSince(Date())
-        return max(0, Int(ceil(remaining)))
+        guard let endTime = missionEndTime else {
+            print("⏰ [MODEL] getRemainingTimeSeconds() - missionEndTime이 nil입니다")
+            return 0
+        }
+        let now = Date()
+        let remaining = endTime.timeIntervalSince(now)
+        let seconds = max(0, Int(ceil(remaining)))
+        print("⏰ [MODEL] getRemainingTimeSeconds() - 현재: \(now), 종료: \(endTime), 남은 초: \(seconds)")
+        return seconds
     }
 
     var isTimeExpired: Bool {
