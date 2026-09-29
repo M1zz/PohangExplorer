@@ -10,23 +10,6 @@
 		58A77C062EED8A400068B8C2 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 58A77C052EED8A400068B8C2 /* WidgetKit.framework */; };
 		58A77C082EED8A400068B8C2 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 58A77C072EED8A400068B8C2 /* SwiftUI.framework */; };
 		58A77C192EED8A410068B8C2 /* widgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 58A77C032EED8A400068B8C2 /* widgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		A1000001 /* PohangExplorerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001 /* PohangExplorerApp.swift */; };
-		A1000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000002 /* ContentView.swift */; };
-		A1000003 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000003 /* Models.swift */; };
-		A1000004 /* MapExploreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000004 /* MapExploreView.swift */; };
-		A1000005 /* AddPlaceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000005 /* AddPlaceSheet.swift */; };
-		A1000006 /* PlaceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000006 /* PlaceDetailView.swift */; };
-		A1000007 /* PlaceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000007 /* PlaceListView.swift */; };
-		A1000008 /* DistrictProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000008 /* DistrictProgressView.swift */; };
-		A1000009 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000009 /* StatsView.swift */; };
-		A1000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000010 /* Assets.xcassets */; };
-		A1000011 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000011 /* Preview Assets.xcassets */; };
-		A1000012 /* GameMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000013 /* GameMainView.swift */; };
-		A1000014 /* GameIntroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000014 /* GameIntroView.swift */; };
-		A1000015 /* EnhancedGameMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000015 /* EnhancedGameMainView.swift */; };
-		A1000016 /* ActiveQuestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000016 /* ActiveQuestView.swift */; };
-		A1000017 /* QuestDialogues.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000017 /* QuestDialogues.swift */; };
-		A1000018 /* MissionDefinitions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000018 /* MissionDefinitions.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,24 +40,6 @@
 		58A77C032EED8A400068B8C2 /* widgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = widgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		58A77C052EED8A400068B8C2 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		58A77C072EED8A400068B8C2 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
-		A2000001 /* PohangExplorerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangExplorerApp.swift; sourceTree = "<group>"; };
-		A2000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		A2000003 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		A2000004 /* MapExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapExploreView.swift; sourceTree = "<group>"; };
-		A2000005 /* AddPlaceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPlaceSheet.swift; sourceTree = "<group>"; };
-		A2000006 /* PlaceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceDetailView.swift; sourceTree = "<group>"; };
-		A2000007 /* PlaceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceListView.swift; sourceTree = "<group>"; };
-		A2000008 /* DistrictProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistrictProgressView.swift; sourceTree = "<group>"; };
-		A2000009 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
-		A2000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		A2000011 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
-		A2000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A2000013 /* GameMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameMainView.swift; sourceTree = "<group>"; };
-		A2000014 /* GameIntroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameIntroView.swift; sourceTree = "<group>"; };
-		A2000015 /* EnhancedGameMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnhancedGameMainView.swift; sourceTree = "<group>"; };
-		A2000016 /* ActiveQuestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveQuestView.swift; sourceTree = "<group>"; };
-		A2000017 /* QuestDialogues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestDialogues.swift; sourceTree = "<group>"; };
-		A2000018 /* MissionDefinitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionDefinitions.swift; sourceTree = "<group>"; };
 		A3000000 /* PohangExplorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PohangExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -86,10 +51,19 @@
 			);
 			target = 58A77C022EED8A400068B8C2 /* widgetExtension */;
 		};
+		B1000002 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A6000000 /* PohangExplorer */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		58A77C092EED8A400068B8C2 /* widget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (58A77C1D2EED8A410068B8C2 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = widget; sourceTree = "<group>"; };
+		B1000001 /* PohangExplorer */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (B1000002 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = PohangExplorer; sourceTree = "<group>"; };
+		B1000003 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Shared; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -124,36 +98,12 @@
 		A5000000 = {
 			isa = PBXGroup;
 			children = (
-				A5000001 /* PohangExplorer */,
+				B1000001 /* PohangExplorer */,
+				B1000003 /* Shared */,
 				58A77C092EED8A400068B8C2 /* widget */,
 				58A77C042EED8A400068B8C2 /* Frameworks */,
 				A5000002 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		A5000001 /* PohangExplorer */ = {
-			isa = PBXGroup;
-			children = (
-				A2000001 /* PohangExplorerApp.swift */,
-				A2000002 /* ContentView.swift */,
-				A2000003 /* Models.swift */,
-				A2000004 /* MapExploreView.swift */,
-				A2000005 /* AddPlaceSheet.swift */,
-				A2000006 /* PlaceDetailView.swift */,
-				A2000007 /* PlaceListView.swift */,
-				A2000008 /* DistrictProgressView.swift */,
-				A2000009 /* StatsView.swift */,
-				A2000013 /* GameMainView.swift */,
-				A2000014 /* GameIntroView.swift */,
-				A2000015 /* EnhancedGameMainView.swift */,
-				A2000016 /* ActiveQuestView.swift */,
-				A2000017 /* QuestDialogues.swift */,
-				A2000018 /* MissionDefinitions.swift */,
-				A2000010 /* Assets.xcassets */,
-				A2000012 /* Info.plist */,
-				A5000003 /* Preview Content */,
-			);
-			path = PohangExplorer;
 			sourceTree = "<group>";
 		};
 		A5000002 /* Products */ = {
@@ -163,14 +113,6 @@
 				58A77C032EED8A400068B8C2 /* widgetExtension.appex */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		A5000003 /* Preview Content */ = {
-			isa = PBXGroup;
-			children = (
-				A2000011 /* Preview Assets.xcassets */,
-			);
-			path = "Preview Content";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -190,6 +132,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				58A77C092EED8A400068B8C2 /* widget */,
+				B1000003 /* Shared */,
 			);
 			name = widgetExtension;
 			packageProductDependencies = (
@@ -211,6 +154,10 @@
 			);
 			dependencies = (
 				58A77C182EED8A410068B8C2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B1000001 /* PohangExplorer */,
+				B1000003 /* Shared */,
 			);
 			name = PohangExplorer;
 			productName = PohangExplorer;
@@ -267,8 +214,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1000010 /* Assets.xcassets in Resources */,
-				A1000011 /* Preview Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -286,21 +231,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1000001 /* PohangExplorerApp.swift in Sources */,
-				A1000002 /* ContentView.swift in Sources */,
-				A1000003 /* Models.swift in Sources */,
-				A1000004 /* MapExploreView.swift in Sources */,
-				A1000005 /* AddPlaceSheet.swift in Sources */,
-				A1000006 /* PlaceDetailView.swift in Sources */,
-				A1000007 /* PlaceListView.swift in Sources */,
-				A1000008 /* DistrictProgressView.swift in Sources */,
-				A1000009 /* StatsView.swift in Sources */,
-				A1000012 /* GameMainView.swift in Sources */,
-				A1000014 /* GameIntroView.swift in Sources */,
-				A1000015 /* EnhancedGameMainView.swift in Sources */,
-				A1000016 /* ActiveQuestView.swift in Sources */,
-				A1000017 /* QuestDialogues.swift in Sources */,
-				A1000018 /* MissionDefinitions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -512,16 +442,17 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PohangExplorer/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "포항 탐험";
+				INFOPLIST_KEY_CFBundleDisplayName = "영일 프로젝트";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
-				INFOPLIST_KEY_NSCameraUsageDescription = "장소 사진을 촬영하기 위해 카메라 접근이 필요합니다.";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "현재 위치를 표시하고 주변 장소를 탐험하기 위해 위치 접근이 필요합니다.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "현재 위치를 표시하고 주변 장소를 탐험하기 위해 위치 접근이 필요합니다.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "장소 사진을 저장하기 위해 사진 라이브러리 접근이 필요합니다.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "지점에서 흔적으로 남길 사진을 찍을 때 카메라를 씁니다.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "지점에 도착했는지 확인할 때만 위치를 씁니다. 위치는 기기 밖으로 나가지 않습니다.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "폭포 물소리나 상인의 한마디를 흔적으로 녹음할 때 마이크를 씁니다.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "완성된 비단 이미지를 사진첩에 저장할 때 씁니다.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "앨범에 있는 사진을 흔적으로 고를 때 씁니다.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -549,16 +480,17 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PohangExplorer/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "포항 탐험";
+				INFOPLIST_KEY_CFBundleDisplayName = "영일 프로젝트";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
-				INFOPLIST_KEY_NSCameraUsageDescription = "장소 사진을 촬영하기 위해 카메라 접근이 필요합니다.";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "현재 위치를 표시하고 주변 장소를 탐험하기 위해 위치 접근이 필요합니다.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "현재 위치를 표시하고 주변 장소를 탐험하기 위해 위치 접근이 필요합니다.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "장소 사진을 저장하기 위해 사진 라이브러리 접근이 필요합니다.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "지점에서 흔적으로 남길 사진을 찍을 때 카메라를 씁니다.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "지점에 도착했는지 확인할 때만 위치를 씁니다. 위치는 기기 밖으로 나가지 않습니다.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "폭포 물소리나 상인의 한마디를 흔적으로 녹음할 때 마이크를 씁니다.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "완성된 비단 이미지를 사진첩에 저장할 때 씁니다.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "앨범에 있는 사진을 흔적으로 고를 때 씁니다.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

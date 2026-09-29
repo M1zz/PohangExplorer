@@ -5,24 +5,9 @@
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
-		<true/>
+		<false/>
 	</dict>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>location</string>
-	</array>
 	<key>UILaunchScreen</key>
-	<dict>
-		<key>UIColorName</key>
-		<string>LaunchScreenColor</string>
-		<key>UIImageName</key>
-		<string>LaunchScreenIcon</string>
-	</dict>
-	<key>NSCameraUsageDescription</key>
-	<string>미션 완료를 위해 사진을 촬영해야 합니다</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>촬영한 사진을 저장하기 위해 사진 라이브러리 접근이 필요합니다</string>
-	<key>NSSupportsLiveActivities</key>
-	<true/>
+	<dict/>
 </dict>
 </plist>
